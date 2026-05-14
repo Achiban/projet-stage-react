@@ -62,6 +62,7 @@ export const EntrepriseListPage: React.FC = () => {
             { header: 'Responsable', accessor: (row) => row.responsableEntreprise?.email || '-', width: '14%' },
             { header: 'Encadrant', accessor: (row) => row.encadrantEntreprise?.email || '-', width: '12%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/entreprises/${row.id}`), variant: 'default' }]}
           onEdit={(row) => navigate(`/entreprises/${row.id}/edit`)}
           onDelete={handleDelete}
           loading={loading}

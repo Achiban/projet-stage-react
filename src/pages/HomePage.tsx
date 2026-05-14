@@ -137,8 +137,8 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="quick-actions">
-            <Link to="/stages/create">
-              <Button variant="primary">Nouveau stage</Button>
+            <Link to="/stages">
+              <Button variant="primary">Consulter les stages</Button>
             </Link>
             <Link to="/etudiants/create">
               <Button variant="secondary">Ajouter un etudiant</Button>
@@ -146,8 +146,8 @@ export const HomePage: React.FC = () => {
             <Link to="/encadrements-academiques/create">
               <Button variant="secondary">Ajouter un encadrant academique</Button>
             </Link>
-            <Link to="/stages">
-              <Button variant="secondary">Consulter les rapports</Button>
+            <Link to="/entreprises/create">
+              <Button variant="secondary">Ajouter une entreprise</Button>
             </Link>
           </div>
 

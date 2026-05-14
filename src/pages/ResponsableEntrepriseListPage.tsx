@@ -96,6 +96,7 @@ export const ResponsableEntrepriseListPage: React.FC = () => {
             { header: 'Téléphone', accessor: 'telephone' },
             { header: 'Fonction', accessor: 'fonction', width: '20%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/responsables-entreprises/${row.id}`), variant: 'default' }]}
           onEdit={handleEdit}
           onDelete={handleDelete}
           loading={loading}

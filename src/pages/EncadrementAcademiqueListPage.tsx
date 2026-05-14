@@ -58,6 +58,7 @@ export const EncadrementAcademiqueListPage: React.FC = () => {
             { header: 'Nom', accessor: 'nom', width: '60%' },
             { header: 'Type', accessor: (row) => row.typeEncadrementAcademique || '-', width: '40%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/encadrements-academiques/${row.id}`), variant: 'default' }]}
           onEdit={(row) => navigate(`/encadrements-academiques/${row.id}/edit`)}
           onDelete={handleDelete}
           loading={loading}

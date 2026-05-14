@@ -8,6 +8,8 @@ interface BackendResponsableEntreprise {
   nom: string;
   prenom?: string;
   email: string;
+  telephone?: string;
+  fonction?: string;
 }
 
 const normalize = (item: BackendResponsableEntreprise): ResponsableEntreprise => ({
@@ -15,6 +17,17 @@ const normalize = (item: BackendResponsableEntreprise): ResponsableEntreprise =>
   nom: item.nom,
   prenom: item.prenom,
   email: item.email,
+  telephone: item.telephone,
+  fonction: item.fonction,
+});
+
+const toBackendPayload = (item: Partial<ResponsableEntreprise>): Record<string, unknown> => ({
+  id_responsable_entreprise: item.id,
+  nom: item.nom,
+  prenom: item.prenom,
+  email: item.email,
+  telephone: item.telephone,
+  fonction: item.fonction,
 });
 
 class ResponsableEntrepriseService extends ApiService<ResponsableEntreprise> {
@@ -24,6 +37,34 @@ class ResponsableEntrepriseService extends ApiService<ResponsableEntreprise> {
 
   override async getAll(): Promise<ResponsableEntreprise[]> {
     const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises');
+    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+  }
+
+  override async getById(id: number): Promise<ResponsableEntreprise> {
+    const response = await axiosInstance.get<BackendResponsableEntreprise>(`/responsables-entreprises/${id}`);
+    return normalize(response.data);
+  }
+
+  override async create(data: Partial<ResponsableEntreprise>): Promise<ResponsableEntreprise> {
+    const response = await axiosInstance.post<BackendResponsableEntreprise>(
+      '/responsables-entreprises',
+      toBackendPayload(data),
+    );
+    return normalize(response.data);
+  }
+
+  override async update(data: ResponsableEntreprise): Promise<ResponsableEntreprise> {
+    const response = await axiosInstance.put<BackendResponsableEntreprise>(
+      '/responsables-entreprises',
+      toBackendPayload(data),
+    );
+    return normalize(response.data);
+  }
+
+  override async search(searchTerm: string): Promise<ResponsableEntreprise[]> {
+    const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises/search', {
+      params: { searchTerm },
+    });
     return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }

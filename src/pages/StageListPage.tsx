@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import filiereService from '../api/filiereService';
 import stageService from '../api/stageService';
 import { Alert, Button, Card, Loader, SelectField, Table } from '../components';
@@ -50,12 +50,7 @@ export const StageListPage: React.FC = () => {
       } else {
         data = await stageService.getAll();
       }
-      const filtered = data.filter((stage) => {
-        const matchesFiliere = !selectedFiliere || String(stage.etudiant?.filiereId || stage.etudiant?.filiere?.id || '') === selectedFiliere;
-        const matchesYear = !selectedYear || stage.anneeUniversitaire === selectedYear;
-        return matchesFiliere && matchesYear;
-      });
-      setStages(filtered);
+      setStages(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur lors du filtrage');
     } finally {
@@ -70,41 +65,11 @@ export const StageListPage: React.FC = () => {
     await loadInitialData();
   };
 
-  const handleDelete = async (stage: Stage) => {
-    if (!stage.id) return;
-    if (window.confirm(`Supprimer le stage "${getStageTitle(stage)}" ?`)) {
-      try {
-        await stageService.delete(stage.id);
-        setStages((current) => current.filter((item) => item.id !== stage.id));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erreur lors de la suppression');
-      }
-    }
-  };
-
-  const handleDownloadPdf = async (stage: Stage) => {
-    if (!stage.id) return;
-    try {
-      const response = await stageService.downloadReport(stage.id);
-      const url = window.URL.createObjectURL(response.data);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `rapport-stage-${stage.id}.pdf`;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de la generation du rapport PDF');
-    }
-  };
-
   if (loading && !stages.length && !error) return <Loader fullScreen message="Chargement des stages..." />;
 
   return (
     <div className="page-container">
-      <Card title="Liste des stages PFE" subtitle="Recherche, filtres et rapport PDF">
-        <div className="page-header">
-          <Link to="/stages/create"><Button variant="primary">Ajouter un stage</Button></Link>
-        </div>
+      <Card title="Liste des stages PFE" subtitle="Lecture seule selon les endpoints actuellement exposes par le backend">
         <form onSubmit={applyFilters} className="filters-panel">
           <div className="filters-panel__grid">
             <div className="form-group">
@@ -130,12 +95,7 @@ export const StageListPage: React.FC = () => {
             { header: 'Annee', accessor: (stage) => stage.anneeUniversitaire || '-', width: '12%' },
             { header: 'Encadrants', accessor: (stage) => <div className="table-stack"><span>{stage.encadrementAcademique?.nom || 'Acad. non renseigne'}</span><span>{stage.encadrantEntreprise?.nom || 'Pro. non renseigne'}</span></div>, width: '22%' },
           ]}
-          rowActions={[
-            { label: 'Voir', onClick: (stage) => navigate(`/stages/${stage.id}`), variant: 'default' },
-            { label: 'PDF', onClick: handleDownloadPdf, variant: 'success' },
-          ]}
-          onEdit={(stage) => navigate(`/stages/${stage.id}/edit`)}
-          onDelete={handleDelete}
+          rowActions={[{ label: 'Voir', onClick: (stage) => navigate(`/stages/${stage.id}`), variant: 'default' }]}
           loading={loading}
         />
       </Card>

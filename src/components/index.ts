@@ -1,6 +1,7 @@
 export { Alert } from './Alert';
 export { Button } from './Button';
 export { Card } from './Card';
+export { DetailsSection } from './DetailsSection';
 export { ErrorBoundary } from './ErrorBoundary';
 export { FormField } from './FormField';
 export { Loader } from './Loader';

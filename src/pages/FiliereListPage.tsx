@@ -59,6 +59,7 @@ export const FiliereListPage: React.FC = () => {
             { header: 'Responsable', accessor: (row) => row.responsable ? `${row.responsable.nom} ${row.responsable.prenom || ''}`.trim() : '-', width: '35%' },
             { header: 'Email responsable', accessor: (row) => row.responsable?.email || '-', width: '25%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/filieres/${row.id}`), variant: 'default' }]}
           onEdit={(row) => navigate(`/filieres/${row.id}/edit`)}
           onDelete={handleDelete}
           loading={loading}

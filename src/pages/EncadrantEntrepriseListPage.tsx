@@ -59,6 +59,7 @@ export const EncadrantEntrepriseListPage: React.FC = () => {
             { header: 'Email', accessor: 'email', width: '35%' },
             { header: 'Telephone', accessor: 'telephone', width: '30%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/encadrants-entreprises/${row.id}`), variant: 'default' }]}
           onEdit={(row) => navigate(`/encadrants-entreprises/${row.id}/edit`)}
           onDelete={handleDelete}
           loading={loading}

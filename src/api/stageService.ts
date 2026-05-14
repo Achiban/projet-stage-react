@@ -1,4 +1,3 @@
-import type { AxiosResponse } from 'axios';
 import axiosInstance from './apiClient';
 import { ApiService } from './ApiService';
 import type {
@@ -132,28 +131,6 @@ const normalizeDashboard = (payload: Record<string, unknown>): StageDashboard =>
   };
 };
 
-const toBackendPayload = (stage: Partial<Stage>): Record<string, unknown> => ({
-  Id_Stage: stage.id,
-  sujet: stage.sujetPfe ?? stage.titre,
-  date_debut: stage.dateDebut,
-  date_fin: stage.dateFin,
-  description: stage.descriptionSujet ?? stage.description,
-  objectifs: stage.objectifs,
-  solution: stage.solution,
-  demarche: stage.demarcheRealisation,
-  outils: stage.outils,
-  environnement: stage.environnement,
-  anneeUniversitaire: stage.anneeUniversitaire,
-  etudiant: stage.etudiantId ? { id_etudiant: stage.etudiantId } : stage.etudiant,
-  entreprise: stage.entrepriseId ? { id_entreprise: stage.entrepriseId } : stage.entreprise,
-  encadrementAcademique: stage.encadrementAcademiqueId
-    ? { id_encadrement_academique: stage.encadrementAcademiqueId }
-    : stage.encadrementAcademique,
-  encadrantEntreprise: stage.encadrantEntrepriseId
-    ? { id_encadrant_entreprise: stage.encadrantEntrepriseId }
-    : stage.encadrantEntreprise,
-});
-
 class StageService extends ApiService<Stage> {
   constructor() {
     super('/stages');
@@ -165,30 +142,50 @@ class StageService extends ApiService<Stage> {
   }
 
   override async getById(id: number): Promise<Stage> {
-    const response = await axiosInstance.get<BackendStage>(`/stages/${id}`);
-    return normalizeStage(response.data);
-  }
-
-  override async create(data: Partial<Stage>): Promise<Stage> {
-    const response = await axiosInstance.post<BackendStage>('/stages', toBackendPayload(data));
-    return normalizeStage(response.data);
-  }
-
-  override async update(data: Stage): Promise<Stage> {
-    const response = await axiosInstance.put<BackendStage>('/stages', toBackendPayload(data));
-    return normalizeStage(response.data);
+    try {
+      const response = await axiosInstance.get<BackendStage>(`/stages/${id}`);
+      return normalizeStage(response.data);
+    } catch {
+      const stages = await this.getAll();
+      const stage = stages.find((item) => item.id === id);
+      if (!stage) {
+        throw new Error('Stage introuvable');
+      }
+      return stage;
+    }
   }
 
   override async search(searchTerm: string): Promise<Stage[]> {
-    const response = await axiosInstance.get<BackendStage[]>('/stages/search', {
-      params: { searchTerm },
-    });
-    return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    const stages = await this.getAll();
+    const normalizedTerm = searchTerm.trim().toLowerCase();
+
+    return stages.filter((stage) =>
+      [
+        stage.sujetPfe,
+        stage.titre,
+        stage.description,
+        stage.anneeUniversitaire,
+        stage.etudiant ? `${stage.etudiant.nom} ${stage.etudiant.prenom || ''}` : '',
+        stage.entreprise?.nom,
+        stage.encadrementAcademique?.nom,
+        stage.encadrantEntreprise?.nom,
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(normalizedTerm)),
+    );
   }
 
   async filter(params: StageFilterParams): Promise<Stage[]> {
-    const response = await axiosInstance.get<BackendStage[]>('/stages/filter', { params });
-    return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    const stages = await this.getAll();
+    return stages.filter((stage) => {
+      const matchesFiliere =
+        !params.filiereId ||
+        stage.etudiant?.filiereId === params.filiereId ||
+        stage.etudiant?.filiere?.id === params.filiereId;
+      const matchesYear =
+        !params.anneeUniversitaire || stage.anneeUniversitaire === params.anneeUniversitaire;
+      return matchesFiliere && matchesYear;
+    });
   }
 
   async getByFiliere(filiereId: number): Promise<Stage[]> {
@@ -204,12 +201,6 @@ class StageService extends ApiService<Stage> {
   async getDashboard(): Promise<StageDashboard> {
     const response = await axiosInstance.get<Record<string, unknown>>('/stages/dashboard');
     return normalizeDashboard(response.data);
-  }
-
-  async downloadReport(id: number): Promise<AxiosResponse<Blob>> {
-    return axiosInstance.get(`/stages/${id}/rapport`, {
-      responseType: 'blob',
-    });
   }
 }
 

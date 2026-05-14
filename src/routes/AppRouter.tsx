@@ -1,18 +1,29 @@
 import React from 'react';
 import { BrowserRouter as Router, NavLink, Route, Routes } from 'react-router-dom';
 import {
+  EncadrantEntrepriseDetailsPage,
   EncadrantEntrepriseFormPage,
   EncadrantEntrepriseListPage,
+  EncadrementAcademiqueDetailsPage,
   EncadrementAcademiqueFormPage,
   EncadrementAcademiqueListPage,
+  EntrepriseDetailsPage,
   EntrepriseFormPage,
   EntrepriseListPage,
+  EtudiantDetailsPage,
   EtudiantFormPage,
   EtudiantListPage,
+  FiliereDetailsPage,
   FiliereFormPage,
   FiliereListPage,
+  NotFoundPage,
+  ResponsableEntrepriseDetailsPage,
+  ResponsableEntrepriseFormPage,
+  ResponsableEntrepriseListPage,
+  ResponsableFiliereDetailsPage,
+  ResponsableFiliereFormPage,
+  ResponsableFiliereListPage,
   StageDetailsPage,
-  StageFormPage,
   StageListPage,
 } from '../pages';
 import { HomePage } from '../pages/HomePage';
@@ -30,6 +41,8 @@ const navigationItems: NavigationItem[] = [
   { label: 'Etudiants', path: '/etudiants', icon: '◇' },
   { label: 'Entreprises', path: '/entreprises', icon: '□' },
   { label: 'Filieres', path: '/filieres', icon: '△' },
+  { label: 'Resp. entreprises', path: '/responsables-entreprises', icon: '◍' },
+  { label: 'Resp. filieres', path: '/responsables-filieres', icon: '◎' },
   { label: 'Encadrants academiques', path: '/encadrements-academiques', icon: '▤' },
   { label: 'Encadrants professionnels', path: '/encadrants-entreprises', icon: '◈' },
 ];
@@ -105,24 +118,36 @@ const AppRouter: React.FC = () => {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/stages" element={<StageListPage />} />
-              <Route path="/stages/create" element={<StageFormPage />} />
               <Route path="/stages/:id" element={<StageDetailsPage />} />
-              <Route path="/stages/:id/edit" element={<StageFormPage />} />
               <Route path="/etudiants" element={<EtudiantListPage />} />
               <Route path="/etudiants/create" element={<EtudiantFormPage />} />
+              <Route path="/etudiants/:id" element={<EtudiantDetailsPage />} />
               <Route path="/etudiants/:id/edit" element={<EtudiantFormPage />} />
               <Route path="/entreprises" element={<EntrepriseListPage />} />
               <Route path="/entreprises/create" element={<EntrepriseFormPage />} />
+              <Route path="/entreprises/:id" element={<EntrepriseDetailsPage />} />
               <Route path="/entreprises/:id/edit" element={<EntrepriseFormPage />} />
               <Route path="/filieres" element={<FiliereListPage />} />
               <Route path="/filieres/create" element={<FiliereFormPage />} />
+              <Route path="/filieres/:id" element={<FiliereDetailsPage />} />
               <Route path="/filieres/:id/edit" element={<FiliereFormPage />} />
+              <Route path="/responsables-entreprises" element={<ResponsableEntrepriseListPage />} />
+              <Route path="/responsables-entreprises/create" element={<ResponsableEntrepriseFormPage />} />
+              <Route path="/responsables-entreprises/:id" element={<ResponsableEntrepriseDetailsPage />} />
+              <Route path="/responsables-entreprises/:id/edit" element={<ResponsableEntrepriseFormPage />} />
+              <Route path="/responsables-filieres" element={<ResponsableFiliereListPage />} />
+              <Route path="/responsables-filieres/create" element={<ResponsableFiliereFormPage />} />
+              <Route path="/responsables-filieres/:id" element={<ResponsableFiliereDetailsPage />} />
+              <Route path="/responsables-filieres/:id/edit" element={<ResponsableFiliereFormPage />} />
               <Route path="/encadrements-academiques" element={<EncadrementAcademiqueListPage />} />
+              <Route path="/encadrements-academiques/:id" element={<EncadrementAcademiqueDetailsPage />} />
               <Route path="/encadrements-academiques/create" element={<EncadrementAcademiqueFormPage />} />
               <Route path="/encadrements-academiques/:id/edit" element={<EncadrementAcademiqueFormPage />} />
               <Route path="/encadrants-entreprises" element={<EncadrantEntrepriseListPage />} />
+              <Route path="/encadrants-entreprises/:id" element={<EncadrantEntrepriseDetailsPage />} />
               <Route path="/encadrants-entreprises/create" element={<EncadrantEntrepriseFormPage />} />
               <Route path="/encadrants-entreprises/:id/edit" element={<EncadrantEntrepriseFormPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>
         </div>

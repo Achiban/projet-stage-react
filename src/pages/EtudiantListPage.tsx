@@ -87,6 +87,7 @@ export const EtudiantListPage: React.FC = () => {
             { header: 'Telephone', accessor: 'telephone', width: '14%' },
             { header: 'Filiere', accessor: (row) => row.filiere?.intitule || '-', width: '18%' },
           ]}
+          rowActions={[{ label: 'Voir', onClick: (row) => navigate(`/etudiants/${row.id}`), variant: 'default' }]}
           onEdit={(row) => navigate(`/etudiants/${row.id}/edit`)}
           onDelete={handleDelete}
           loading={loading}
