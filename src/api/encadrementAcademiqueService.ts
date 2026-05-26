@@ -30,36 +30,46 @@ class EncadrementAcademiqueService extends ApiService<EncadrementAcademique> {
   }
 
   override async getAll(): Promise<EncadrementAcademique[]> {
-    const response = await axiosInstance.get<BackendEncadrementAcademique[]>('/encadrements-academiques');
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrementAcademique[]>('/encadrements-academiques');
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    });
   }
 
   override async getById(id: number): Promise<EncadrementAcademique> {
-    const response = await axiosInstance.get<BackendEncadrementAcademique>(`/encadrements-academiques/${id}`);
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrementAcademique>(`/encadrements-academiques/${id}`);
+      return normalize(response.data);
+    });
   }
 
   override async create(data: Partial<EncadrementAcademique>): Promise<EncadrementAcademique> {
-    const response = await axiosInstance.post<BackendEncadrementAcademique>(
-      '/encadrements-academiques',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendEncadrementAcademique>(
+        '/encadrements-academiques',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async update(data: EncadrementAcademique): Promise<EncadrementAcademique> {
-    const response = await axiosInstance.put<BackendEncadrementAcademique>(
-      '/encadrements-academiques',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendEncadrementAcademique>(
+        '/encadrements-academiques',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<EncadrementAcademique[]> {
-    const response = await axiosInstance.get<BackendEncadrementAcademique[]>('/encadrements-academiques/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrementAcademique[]>('/encadrements-academiques/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }
 

@@ -36,36 +36,46 @@ class ResponsableEntrepriseService extends ApiService<ResponsableEntreprise> {
   }
 
   override async getAll(): Promise<ResponsableEntreprise[]> {
-    const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises');
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises');
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    });
   }
 
   override async getById(id: number): Promise<ResponsableEntreprise> {
-    const response = await axiosInstance.get<BackendResponsableEntreprise>(`/responsables-entreprises/${id}`);
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableEntreprise>(`/responsables-entreprises/${id}`);
+      return normalize(response.data);
+    });
   }
 
   override async create(data: Partial<ResponsableEntreprise>): Promise<ResponsableEntreprise> {
-    const response = await axiosInstance.post<BackendResponsableEntreprise>(
-      '/responsables-entreprises',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendResponsableEntreprise>(
+        '/responsables-entreprises',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async update(data: ResponsableEntreprise): Promise<ResponsableEntreprise> {
-    const response = await axiosInstance.put<BackendResponsableEntreprise>(
-      '/responsables-entreprises',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendResponsableEntreprise>(
+        '/responsables-entreprises',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<ResponsableEntreprise[]> {
-    const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableEntreprise[]>('/responsables-entreprises/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }
 

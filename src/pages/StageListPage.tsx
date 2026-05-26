@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import filiereService from '../api/filiereService';
 import stageService from '../api/stageService';
@@ -10,6 +11,7 @@ const getStageTitle = (stage: Stage): string => stage.sujetPfe || stage.titre ||
 
 export const StageListPage: React.FC = () => {
   const navigate = useNavigate();
+  const [allStages, setAllStages] = useState<Stage[]>([]);
   const [stages, setStages] = useState<Stage[]>([]);
   const [filieres, setFilieres] = useState<Filiere[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,14 +20,30 @@ export const StageListPage: React.FC = () => {
   const [selectedFiliere, setSelectedFiliere] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
 
-  const filiereOptions: SelectOption[] = useMemo(() => filieres.map((f) => ({ label: f.intitule, value: f.id ?? '' })), [filieres]);
-  const yearOptions: SelectOption[] = useMemo(() => Array.from(new Set(stages.map((s) => s.anneeUniversitaire).filter(Boolean) as string[])).map((v) => ({ label: v, value: v })), [stages]);
+  const filiereOptions: SelectOption[] = useMemo(
+    () => filieres.map((f) => ({ label: f.intitule, value: f.id ?? '' })),
+    [filieres],
+  );
+  const yearOptions: SelectOption[] = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          allStages
+            .map((stage) => stage.anneeUniversitaire?.trim())
+            .filter((value): value is string => Boolean(value)),
+        ),
+      )
+        .sort((a, b) => b.localeCompare(a))
+        .map((value) => ({ label: value, value })),
+    [allStages],
+  );
 
   const loadInitialData = async () => {
     try {
       setLoading(true);
       setError(null);
       const [stageData, filiereData] = await Promise.all([stageService.getAll(), filiereService.getAll()]);
+      setAllStages(stageData);
       setStages(stageData);
       setFilieres(filiereData);
     } catch (err) {
@@ -42,14 +60,32 @@ export const StageListPage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      let data: Stage[];
-      if (searchTerm.trim()) {
-        data = await stageService.search(searchTerm.trim());
-      } else if (selectedFiliere || selectedYear) {
-        data = await stageService.filter({ filiereId: selectedFiliere ? Number(selectedFiliere) : undefined, anneeUniversitaire: selectedYear || undefined });
-      } else {
-        data = await stageService.getAll();
-      }
+      const baseData =
+        selectedFiliere || selectedYear
+          ? await stageService.filter({
+              filiereId: selectedFiliere ? Number(selectedFiliere) : undefined,
+              anneeUniversitaire: selectedYear || undefined,
+            })
+          : allStages;
+      const normalizedSearch = searchTerm.trim().toLowerCase();
+      const data = baseData.filter((stage) => {
+        const matchesSearch =
+          !normalizedSearch ||
+          [
+            stage.sujetPfe,
+            stage.titre,
+            stage.description,
+            stage.anneeUniversitaire,
+            stage.etudiant ? `${stage.etudiant.nom} ${stage.etudiant.prenom || ''}` : '',
+            stage.entreprise?.nom,
+            stage.encadrementAcademique?.nom,
+            stage.encadrantEntreprise?.nom,
+          ]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(normalizedSearch));
+
+        return matchesSearch;
+      });
       setStages(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur lors du filtrage');
@@ -70,6 +106,11 @@ export const StageListPage: React.FC = () => {
   return (
     <div className="page-container">
       <Card title="Liste des stages PFE" subtitle="Lecture seule selon les endpoints actuellement exposes par le backend">
+        <div className="page-header">
+          <Link to="/stages/create">
+            <Button variant="primary">Ajouter un stage</Button>
+          </Link>
+        </div>
         <form onSubmit={applyFilters} className="filters-panel">
           <div className="filters-panel__grid">
             <div className="form-group">
@@ -96,6 +137,7 @@ export const StageListPage: React.FC = () => {
             { header: 'Encadrants', accessor: (stage) => <div className="table-stack"><span>{stage.encadrementAcademique?.nom || 'Acad. non renseigne'}</span><span>{stage.encadrantEntreprise?.nom || 'Pro. non renseigne'}</span></div>, width: '22%' },
           ]}
           rowActions={[{ label: 'Voir', onClick: (stage) => navigate(`/stages/${stage.id}`), variant: 'default' }]}
+          onEdit={(stage) => navigate(`/stages/${stage.id}/edit`)}
           loading={loading}
         />
       </Card>

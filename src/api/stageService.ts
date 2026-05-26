@@ -23,11 +23,34 @@ interface BackendStage {
   outils?: string;
   environnement?: string;
   anneeUniversitaire?: string;
+  annee_universitaire?: string;
   etudiant?: Record<string, unknown>;
   entreprise?: Record<string, unknown>;
   encadrementAcademique?: Record<string, unknown>;
   encadrantEntreprise?: Record<string, unknown>;
 }
+
+const toBackendPayload = (stage: Partial<Stage>): Record<string, unknown> => ({
+  Id_Stage: stage.id,
+  sujet: stage.sujetPfe ?? stage.titre,
+  date_debut: stage.dateDebut,
+  date_fin: stage.dateFin,
+  description: stage.descriptionSujet ?? stage.description,
+  objectifs: stage.objectifs,
+  solution: stage.solution,
+  demarche: stage.demarcheRealisation,
+  outils: stage.outils,
+  environnement: stage.environnement,
+  anneeUniversitaire: stage.anneeUniversitaire?.trim(),
+  etudiant: stage.etudiantId ? { id: stage.etudiantId } : stage.etudiant,
+  entreprise: stage.entrepriseId ? { id: stage.entrepriseId } : stage.entreprise,
+  encadrementAcademique: stage.encadrementAcademiqueId
+    ? { id: stage.encadrementAcademiqueId }
+    : stage.encadrementAcademique,
+  encadrantEntreprise: stage.encadrantEntrepriseId
+    ? { id: stage.encadrantEntrepriseId }
+    : stage.encadrantEntreprise,
+});
 
 const normalizeEtudiant = (item?: Record<string, unknown>): Etudiant | undefined =>
   item
@@ -94,7 +117,7 @@ const normalizeStage = (item: BackendStage): Stage => ({
   outilsEnvironnement: [item.outils, item.environnement].filter(Boolean).join(' | '),
   dateDebut: item.date_debut,
   dateFin: item.date_fin,
-  anneeUniversitaire: item.anneeUniversitaire,
+  anneeUniversitaire: item.anneeUniversitaire ?? item.annee_universitaire,
   etudiant: normalizeEtudiant(item.etudiant),
   etudiantId: normalizeEtudiant(item.etudiant)?.id,
   entreprise: normalizeEntreprise(item.entreprise),
@@ -137,70 +160,94 @@ class StageService extends ApiService<Stage> {
   }
 
   override async getAll(): Promise<Stage[]> {
-    const response = await axiosInstance.get<BackendStage[]>('/stages');
-    return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendStage[]>('/stages');
+      return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    });
   }
 
   override async getById(id: number): Promise<Stage> {
     try {
       const response = await axiosInstance.get<BackendStage>(`/stages/${id}`);
       return normalizeStage(response.data);
-    } catch {
+    } catch (error) {
+      const normalizedError = this.handleError(error);
       const stages = await this.getAll();
       const stage = stages.find((item) => item.id === id);
       if (!stage) {
-        throw new Error('Stage introuvable');
+        throw normalizedError;
       }
       return stage;
     }
   }
 
-  override async search(searchTerm: string): Promise<Stage[]> {
-    const stages = await this.getAll();
-    const normalizedTerm = searchTerm.trim().toLowerCase();
+  override async create(data: Partial<Stage>): Promise<Stage> {
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendStage>('/stages', toBackendPayload(data));
+      return normalizeStage(response.data);
+    });
+  }
 
-    return stages.filter((stage) =>
-      [
-        stage.sujetPfe,
-        stage.titre,
-        stage.description,
-        stage.anneeUniversitaire,
-        stage.etudiant ? `${stage.etudiant.nom} ${stage.etudiant.prenom || ''}` : '',
-        stage.entreprise?.nom,
-        stage.encadrementAcademique?.nom,
-        stage.encadrantEntreprise?.nom,
-      ]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(normalizedTerm)),
-    );
+  override async update(data: Stage): Promise<Stage> {
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendStage>('/stages', toBackendPayload(data));
+      return normalizeStage(response.data);
+    });
+  }
+
+  override async search(searchTerm: string): Promise<Stage[]> {
+    return this.execute(async () => {
+      const stages = await this.getAll();
+      const normalizedTerm = searchTerm.trim().toLowerCase();
+
+      return stages.filter((stage) =>
+        [
+          stage.sujetPfe,
+          stage.titre,
+          stage.description,
+          stage.anneeUniversitaire,
+          stage.etudiant ? `${stage.etudiant.nom} ${stage.etudiant.prenom || ''}` : '',
+          stage.entreprise?.nom,
+          stage.encadrementAcademique?.nom,
+          stage.encadrantEntreprise?.nom,
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(normalizedTerm)),
+      );
+    });
   }
 
   async filter(params: StageFilterParams): Promise<Stage[]> {
-    const stages = await this.getAll();
-    return stages.filter((stage) => {
-      const matchesFiliere =
-        !params.filiereId ||
-        stage.etudiant?.filiereId === params.filiereId ||
-        stage.etudiant?.filiere?.id === params.filiereId;
-      const matchesYear =
-        !params.anneeUniversitaire || stage.anneeUniversitaire === params.anneeUniversitaire;
-      return matchesFiliere && matchesYear;
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendStage[]>('/stages/filter', {
+        params: {
+          filiereId: params.filiereId,
+          anneeUniversitaire: params.anneeUniversitaire,
+        },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
     });
   }
 
   async getByFiliere(filiereId: number): Promise<Stage[]> {
-    const response = await axiosInstance.get<BackendStage[]>(`/stages/filiere/${filiereId}`);
-    return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendStage[]>(`/stages/filiere/${filiereId}`);
+      return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    });
   }
 
   async getByAnnee(anneeUniversitaire: string): Promise<Stage[]> {
-    const response = await axiosInstance.get<BackendStage[]>(`/stages/annee/${anneeUniversitaire}`);
-    return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendStage[]>(`/stages/annee/${anneeUniversitaire}`);
+      return Array.isArray(response.data) ? response.data.map(normalizeStage) : [];
+    });
   }
 
   async getDashboard(): Promise<StageDashboard> {
-    const response = await axiosInstance.get<Record<string, unknown>>('/stages/dashboard');
-    return normalizeDashboard(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<Record<string, unknown>>('/stages/dashboard');
+      return normalizeDashboard(response.data);
+    });
   }
 }
 

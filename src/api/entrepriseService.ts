@@ -89,30 +89,40 @@ class EntrepriseService extends ApiService<Entreprise> {
   }
 
   override async getAll(): Promise<Entreprise[]> {
-    const response = await axiosInstance.get<BackendEntreprise[]>('/entreprises');
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEntreprise[]>('/entreprises');
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    });
   }
 
   override async getById(id: number): Promise<Entreprise> {
-    const response = await axiosInstance.get<BackendEntreprise>(`/entreprises/${id}`);
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEntreprise>(`/entreprises/${id}`);
+      return normalize(response.data);
+    });
   }
 
   override async create(data: Partial<Entreprise>): Promise<Entreprise> {
-    const response = await axiosInstance.post<BackendEntreprise>('/entreprises', toBackendPayload(data));
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendEntreprise>('/entreprises', toBackendPayload(data));
+      return normalize(response.data);
+    });
   }
 
   override async update(data: Entreprise): Promise<Entreprise> {
-    const response = await axiosInstance.put<BackendEntreprise>('/entreprises', toBackendPayload(data));
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendEntreprise>('/entreprises', toBackendPayload(data));
+      return normalize(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<Entreprise[]> {
-    const response = await axiosInstance.get<BackendEntreprise[]>('/entreprises/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEntreprise[]>('/entreprises/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }
 

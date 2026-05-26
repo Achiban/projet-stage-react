@@ -24,6 +24,7 @@ import {
   ResponsableFiliereFormPage,
   ResponsableFiliereListPage,
   StageDetailsPage,
+  StageFormPage,
   StageListPage,
 } from '../pages';
 import { HomePage } from '../pages/HomePage';
@@ -118,7 +119,9 @@ const AppRouter: React.FC = () => {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/stages" element={<StageListPage />} />
+              <Route path="/stages/create" element={<StageFormPage />} />
               <Route path="/stages/:id" element={<StageDetailsPage />} />
+              <Route path="/stages/:id/edit" element={<StageFormPage />} />
               <Route path="/etudiants" element={<EtudiantListPage />} />
               <Route path="/etudiants/create" element={<EtudiantFormPage />} />
               <Route path="/etudiants/:id" element={<EtudiantDetailsPage />} />

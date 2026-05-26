@@ -14,8 +14,6 @@ export const ResponsableEntrepriseFormPage: React.FC = () => {
     nom: '',
     prenom: '',
     email: '',
-    telephone: '',
-    fonction: '',
   });
 
   const [loading, setLoading] = useState(isEdit);
@@ -47,6 +45,9 @@ export const ResponsableEntrepriseFormPage: React.FC = () => {
 
     if (!formData.nom?.trim()) {
       errors.nom = 'Le nom est requis';
+    }
+    if (!formData.prenom?.trim()) {
+      errors.prenom = 'Le prenom est requis';
     }
     if (!formData.email?.trim()) {
       errors.email = "L'email est requis";
@@ -127,6 +128,8 @@ export const ResponsableEntrepriseFormPage: React.FC = () => {
             value={formData.prenom || ''}
             onChange={handleChange}
             placeholder="Prénom"
+            required
+            error={validationErrors.prenom}
           />
 
           <FormField
@@ -138,23 +141,6 @@ export const ResponsableEntrepriseFormPage: React.FC = () => {
             placeholder="Email"
             required
             error={validationErrors.email}
-          />
-
-          <FormField
-            label="Téléphone"
-            name="telephone"
-            type="tel"
-            value={formData.telephone || ''}
-            onChange={handleChange}
-            placeholder="Téléphone"
-          />
-
-          <FormField
-            label="Fonction"
-            name="fonction"
-            value={formData.fonction || ''}
-            onChange={handleChange}
-            placeholder="Fonction"
           />
 
           <div className="form-actions">

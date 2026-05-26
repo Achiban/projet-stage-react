@@ -48,30 +48,40 @@ class FiliereService extends ApiService<Filiere> {
   }
 
   override async getAll(): Promise<Filiere[]> {
-    const response = await axiosInstance.get<BackendFiliere[]>('/filieres');
-    return Array.isArray(response.data) ? response.data.map(normalizeFiliere) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendFiliere[]>('/filieres');
+      return Array.isArray(response.data) ? response.data.map(normalizeFiliere) : [];
+    });
   }
 
   override async getById(id: number): Promise<Filiere> {
-    const response = await axiosInstance.get<BackendFiliere>(`/filieres/${id}`);
-    return normalizeFiliere(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendFiliere>(`/filieres/${id}`);
+      return normalizeFiliere(response.data);
+    });
   }
 
   override async create(data: Partial<Filiere>): Promise<Filiere> {
-    const response = await axiosInstance.post<BackendFiliere>('/filieres', toBackendPayload(data));
-    return normalizeFiliere(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendFiliere>('/filieres', toBackendPayload(data));
+      return normalizeFiliere(response.data);
+    });
   }
 
   override async update(data: Filiere): Promise<Filiere> {
-    const response = await axiosInstance.put<BackendFiliere>('/filieres', toBackendPayload(data));
-    return normalizeFiliere(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendFiliere>('/filieres', toBackendPayload(data));
+      return normalizeFiliere(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<Filiere[]> {
-    const response = await axiosInstance.get<BackendFiliere[]>('/filieres/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendFiliere[]>('/filieres/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalizeFiliere) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalizeFiliere) : [];
   }
 }
 

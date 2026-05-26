@@ -44,30 +44,40 @@ class EtudiantService extends ApiService<Etudiant> {
   }
 
   override async getAll(): Promise<Etudiant[]> {
-    const response = await axiosInstance.get<BackendEtudiant[]>('/etudiants');
-    return Array.isArray(response.data) ? response.data.map(normalizeEtudiant) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEtudiant[]>('/etudiants');
+      return Array.isArray(response.data) ? response.data.map(normalizeEtudiant) : [];
+    });
   }
 
   override async getById(id: number): Promise<Etudiant> {
-    const response = await axiosInstance.get<BackendEtudiant>(`/etudiants/${id}`);
-    return normalizeEtudiant(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEtudiant>(`/etudiants/${id}`);
+      return normalizeEtudiant(response.data);
+    });
   }
 
   override async create(data: Partial<Etudiant>): Promise<Etudiant> {
-    const response = await axiosInstance.post<BackendEtudiant>('/etudiants', toBackendPayload(data));
-    return normalizeEtudiant(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendEtudiant>('/etudiants', toBackendPayload(data));
+      return normalizeEtudiant(response.data);
+    });
   }
 
   override async update(data: Etudiant): Promise<Etudiant> {
-    const response = await axiosInstance.put<BackendEtudiant>('/etudiants', toBackendPayload(data));
-    return normalizeEtudiant(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendEtudiant>('/etudiants', toBackendPayload(data));
+      return normalizeEtudiant(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<Etudiant[]> {
-    const response = await axiosInstance.get<BackendEtudiant[]>('/etudiants/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEtudiant[]>('/etudiants/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalizeEtudiant) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalizeEtudiant) : [];
   }
 }
 

@@ -73,6 +73,7 @@ export const StageDetailsPage: React.FC = () => {
           </section>
         </div>
         <div className="form-actions">
+          <Button type="button" variant="primary" onClick={() => navigate(`/stages/${stage.id}/edit`)}>Modifier</Button>
           <Button type="button" variant="secondary" onClick={() => navigate('/stages')}>Retour a la liste</Button>
         </div>
       </Card>

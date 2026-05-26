@@ -41,36 +41,46 @@ class ResponsableFiliereService extends ApiService<ResponsableFiliere> {
   }
 
   override async getAll(): Promise<ResponsableFiliere[]> {
-    const response = await axiosInstance.get<BackendResponsableFiliere[]>('/responsables-filieres');
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableFiliere[]>('/responsables-filieres');
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    });
   }
 
   override async getById(id: number): Promise<ResponsableFiliere> {
-    const response = await axiosInstance.get<BackendResponsableFiliere>(`/responsables-filieres/${id}`);
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableFiliere>(`/responsables-filieres/${id}`);
+      return normalize(response.data);
+    });
   }
 
   override async create(data: Partial<ResponsableFiliere>): Promise<ResponsableFiliere> {
-    const response = await axiosInstance.post<BackendResponsableFiliere>(
-      '/responsables-filieres',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendResponsableFiliere>(
+        '/responsables-filieres',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async update(data: ResponsableFiliere): Promise<ResponsableFiliere> {
-    const response = await axiosInstance.put<BackendResponsableFiliere>(
-      '/responsables-filieres',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendResponsableFiliere>(
+        '/responsables-filieres',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<ResponsableFiliere[]> {
-    const response = await axiosInstance.get<BackendResponsableFiliere[]>('/responsables-filieres/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendResponsableFiliere[]>('/responsables-filieres/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }
 

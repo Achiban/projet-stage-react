@@ -13,9 +13,9 @@ export const ResponsableFiliereFormPage: React.FC = () => {
   const [formData, setFormData] = useState<Partial<ResponsableFiliere>>({
     nom: '',
     prenom: '',
+    grade: '',
     email: '',
     telephone: '',
-    fonction: '',
   });
 
   const [loading, setLoading] = useState(isEdit);
@@ -48,8 +48,17 @@ export const ResponsableFiliereFormPage: React.FC = () => {
     if (!formData.nom?.trim()) {
       errors.nom = 'Le nom est requis';
     }
+    if (!formData.prenom?.trim()) {
+      errors.prenom = 'Le prenom est requis';
+    }
+    if (!formData.grade?.trim()) {
+      errors.grade = 'Le grade est requis';
+    }
     if (!formData.email?.trim()) {
       errors.email = "L'email est requis";
+    }
+    if (!formData.telephone?.trim()) {
+      errors.telephone = 'Le telephone est requis';
     }
 
     setValidationErrors(errors);
@@ -127,6 +136,18 @@ export const ResponsableFiliereFormPage: React.FC = () => {
             value={formData.prenom || ''}
             onChange={handleChange}
             placeholder="Prénom"
+            required
+            error={validationErrors.prenom}
+          />
+
+          <FormField
+            label="Grade"
+            name="grade"
+            value={formData.grade || ''}
+            onChange={handleChange}
+            placeholder="Grade"
+            required
+            error={validationErrors.grade}
           />
 
           <FormField
@@ -147,14 +168,8 @@ export const ResponsableFiliereFormPage: React.FC = () => {
             value={formData.telephone || ''}
             onChange={handleChange}
             placeholder="Téléphone"
-          />
-
-          <FormField
-            label="Fonction"
-            name="fonction"
-            value={formData.fonction || ''}
-            onChange={handleChange}
-            placeholder="Fonction"
+            required
+            error={validationErrors.telephone}
           />
 
           <div className="form-actions">

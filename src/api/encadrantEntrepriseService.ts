@@ -41,36 +41,46 @@ class EncadrantEntrepriseService extends ApiService<EncadrantEntreprise> {
   }
 
   override async getAll(): Promise<EncadrantEntreprise[]> {
-    const response = await axiosInstance.get<BackendEncadrantEntreprise[]>('/encadrants-entreprises');
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrantEntreprise[]>('/encadrants-entreprises');
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
+    });
   }
 
   override async getById(id: number): Promise<EncadrantEntreprise> {
-    const response = await axiosInstance.get<BackendEncadrantEntreprise>(`/encadrants-entreprises/${id}`);
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrantEntreprise>(`/encadrants-entreprises/${id}`);
+      return normalize(response.data);
+    });
   }
 
   override async create(data: Partial<EncadrantEntreprise>): Promise<EncadrantEntreprise> {
-    const response = await axiosInstance.post<BackendEncadrantEntreprise>(
-      '/encadrants-entreprises',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.post<BackendEncadrantEntreprise>(
+        '/encadrants-entreprises',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async update(data: EncadrantEntreprise): Promise<EncadrantEntreprise> {
-    const response = await axiosInstance.put<BackendEncadrantEntreprise>(
-      '/encadrants-entreprises',
-      toBackendPayload(data),
-    );
-    return normalize(response.data);
+    return this.execute(async () => {
+      const response = await axiosInstance.put<BackendEncadrantEntreprise>(
+        '/encadrants-entreprises',
+        toBackendPayload(data),
+      );
+      return normalize(response.data);
+    });
   }
 
   override async search(searchTerm: string): Promise<EncadrantEntreprise[]> {
-    const response = await axiosInstance.get<BackendEncadrantEntreprise[]>('/encadrants-entreprises/search', {
-      params: { searchTerm },
+    return this.execute(async () => {
+      const response = await axiosInstance.get<BackendEncadrantEntreprise[]>('/encadrants-entreprises/search', {
+        params: { searchTerm },
+      });
+      return Array.isArray(response.data) ? response.data.map(normalize) : [];
     });
-    return Array.isArray(response.data) ? response.data.map(normalize) : [];
   }
 }
 

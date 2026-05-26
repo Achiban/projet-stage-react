@@ -95,6 +95,14 @@ export class ApiService<T> {
     }
   }
 
+  protected async execute<R>(operation: () => Promise<R>): Promise<R> {
+    try {
+      return await operation();
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
   protected handleError(error: unknown): Error {
     if (error instanceof AxiosError) {
       const responseData = error.response?.data as
